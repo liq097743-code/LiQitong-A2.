@@ -26,33 +26,48 @@ public abstract class Attraction {
 
     /**
      * Creates an attraction with a positive per-round capacity.
-     * @param id nonempty identifier; person IDs must contain digits only
+     * @param id facility identifier
      * @param name required name
      * @param capacity positive maximum visitors per round
      * @throws IllegalArgumentException if required information is invalid
      */
     protected Attraction(String id, String name, int capacity) {
-        this.id = Person.requireText(id, "设施 ID");
-        this.name = Person.requireText(name, "设施名称");
+        this.id = Person.requireText(id, "Facility ID");
+        this.name = Person.requireText(name, "Facility name");
         if (capacity <= 0) {
-            throw new IllegalArgumentException("容量必须为正整数");
+            throw new IllegalArgumentException("Capacity must be a positive integer");
         }
         this.capacity = capacity;
     }
 
-    /** @return unchanged identifier */
+    /**
+     * Returns unchanged identifier.
+     * @return unchanged identifier
+     */
     public final String getId() { return id; }
 
-    /** @return name */
+    /**
+     * Returns name.
+     * @return name
+     */
     public final String getName() { return name; }
 
-    /** @return maximum visitors per round */
+    /**
+     * Returns maximum visitors per round.
+     * @return maximum visitors per round
+     */
     public final int getCapacity() { return capacity; }
 
-    /** @return current operator, or null when unassigned */
+    /**
+     * Returns current operator, or null when unassigned.
+     * @return current operator, or null when unassigned
+     */
     public synchronized Employee getOperator() { return operator; }
 
-    /** @return successful rounds, including empty shows */
+    /**
+     * Returns successful rounds, including empty shows.
+     * @return successful rounds, including empty shows
+     */
     public synchronized long getCompletedRounds() { return completedRounds; }
 
     /**
@@ -60,13 +75,13 @@ public abstract class Attraction {
      * @param employee employee associated with the operation
      */
     public synchronized void assignOperator(Employee employee) {
-        operator = Objects.requireNonNull(employee, "操作员不能为空");
-        System.out.println(id + " 分配/替换操作员：" + employee);
+        operator = Objects.requireNonNull(employee, "Operator must not be null");
+        System.out.println(id + " assigned/replaced operator: " + employee);
     }
 
     /** Removes the operator until another employee is assigned. */
     public synchronized void removeOperator() {
-        System.out.println(id + " 移除操作员：" + operator);
+        System.out.println(id + " removed operator: " + operator);
         operator = null;
     }
 
@@ -75,8 +90,8 @@ public abstract class Attraction {
      * @param visitor nonnull visitor
      */
     public synchronized void enqueue(Visitor visitor) {
-        waiting.addLast(Objects.requireNonNull(visitor, "游客不能为空"));
-        System.out.println(id + " 加入队尾：" + visitor + "；排队人数=" + waiting.size());
+        waiting.addLast(Objects.requireNonNull(visitor, "Visitor must not be null"));
+        System.out.println(id + " joined queue: " + visitor + "; queue size=" + waiting.size());
     }
 
     /**
@@ -85,14 +100,20 @@ public abstract class Attraction {
      */
     public synchronized Visitor removeNextVisitor() {
         Visitor visitor = waiting.pollFirst();
-        System.out.println(id + (visitor == null ? " 队列为空，无法移除" : " 移除队首：" + visitor));
+        System.out.println(id + (visitor == null ? " queue is empty; nothing to remove" : " removed queue head: " + visitor));
         return visitor;
     }
 
-    /** @return read-only FIFO list copy; visitor objects are shared */
+    /**
+     * Returns read-only FIFO list copy; visitor objects are shared.
+     * @return read-only FIFO list copy; visitor objects are shared
+     */
     public synchronized List<Visitor> getWaitingVisitors() { return List.copyOf(waiting); }
 
-    /** @return read-only history copy including repeats; visitor objects are shared */
+    /**
+     * Returns read-only history copy including repeats; visitor objects are shared.
+     * @return read-only history copy including repeats; visitor objects are shared
+     */
     public synchronized List<Visitor> getHistory() { return List.copyOf(history); }
 
     /**
@@ -100,16 +121,19 @@ public abstract class Attraction {
      * @param visitor nonnull visitor
      */
     public synchronized void recordVisit(Visitor visitor) {
-        history.add(Objects.requireNonNull(visitor, "历史游客不能为空"));
+        history.add(Objects.requireNonNull(visitor, "History visitor must not be null"));
         if (owner != null) {
             owner.recordServices(1);
         }
-        System.out.println(id + " 记录已完成服务：" + visitor + "；历史人次=" + history.size());
+        System.out.println(id + " recorded completed visit: " + visitor + "; history visits=" + history.size());
     }
 
-    /** @return service record count, including repeat visits */
+    /**
+     * Returns service record count, including repeat visits.
+     * @return service record count, including repeat visits
+     */
     public synchronized int getServiceCount() {
-        System.out.println(id + " 历史服务人次=" + history.size());
+        System.out.println(id + " historical visits=" + history.size());
         return history.size();
     }
 
@@ -119,30 +143,30 @@ public abstract class Attraction {
      * @return whether the history contains the visitor ID
      */
     public synchronized boolean hasServed(Visitor visitor) {
-        Objects.requireNonNull(visitor, "查询游客不能为空");
+        Objects.requireNonNull(visitor, "Lookup visitor must not be null");
         boolean found = history.contains(visitor);
-        System.out.println(id + " 查询游客 ID=" + visitor.getId() + "，是否已服务=" + found);
+        System.out.println(id + " visitor lookup ID=" + visitor.getId() + ", served before=" + found);
         return found;
     }
 
     /** Displays every service record in its original order, including repeats. */
     public synchronized void printHistory() {
-        System.out.println(id + " 完整服务历史（允许重复）：");
+        System.out.println(id + " complete service history (including repeats):");
         java.util.Iterator<Visitor> iterator = history.iterator();
         while (iterator.hasNext()) {
             System.out.println("  " + iterator.next());
         }
-        System.out.println("历史记录总数=" + history.size());
+        System.out.println("History record count=" + history.size());
     }
 
     /** Displays a naturally sorted history copy without changing service order. */
     public synchronized void printHistoryByAge() {
-        System.out.println(id + " 按年龄自然排序的历史：" + sortedHistory(null));
+        System.out.println(id + " history sorted by age: " + sortedHistory(null));
     }
 
     /** Displays history by name, then ticket type when names match. */
     public synchronized void printHistoryByNameAndTicket() {
-        System.out.println(id + " 按姓名、票种排序的历史：" + sortedHistory(Visitor.BY_NAME_AND_TICKET));
+        System.out.println(id + " history sorted by name and ticket: " + sortedHistory(Visitor.BY_NAME_AND_TICKET));
     }
 
     /**
@@ -167,9 +191,9 @@ public abstract class Attraction {
      * @return success status, served visitors and operation message
      */
     public final synchronized RunResult runOneRound() {
-        String reason = operator == null ? "没有操作员" : rejectionReason();
+        String reason = operator == null ? "No operator assigned" : rejectionReason();
         if (reason != null) {
-            System.out.println(id + " 拒绝运行：" + reason);
+            System.out.println(id + " run rejected: " + reason);
             return new RunResult(false, List.of(), reason);
         }
         List<Visitor> served = new ArrayList<>();
@@ -180,14 +204,14 @@ public abstract class Attraction {
             recordVisit(visitor);
         }
         completedRounds++;
-        System.out.println(id + " 第 " + completedRounds + " 轮完成，实际服务 " + served.size() + "/" + capacity + " 人；服务人员=" + served);
-        return new RunResult(true, served, "完成");
+        System.out.println(id + " round " + completedRounds + " completed; served " + served.size() + "/" + capacity + " visitors; served visitors=" + served);
+        return new RunResult(true, served, "Completed");
     }
 
     /** Associates this attraction with one park only. */
     synchronized void attachTo(Park park) {
         if (owner != null) {
-            throw new IllegalArgumentException("设施已经注册在公园中");
+            throw new IllegalArgumentException("Facility is already registered in a park");
         }
         owner = park;
     }
@@ -195,7 +219,7 @@ public abstract class Attraction {
     /** Restores the round count and optional operator. */
     synchronized void restoreState(long rounds, Employee employee) {
         if (rounds < 0) {
-            throw new IllegalArgumentException("轮数不能为负数");
+            throw new IllegalArgumentException("Round count must not be negative");
         }
         completedRounds = rounds;
         operator = employee;
@@ -212,13 +236,16 @@ public abstract class Attraction {
 
     /** Displays facility details, waiting visitors and service history. */
     public synchronized void printState() {
-        System.out.println(this + "\n  队列=" + waiting + "\n  历史=" + history);
+        System.out.println(this + "\n  queue=" + waiting + "\n  history=" + history);
     }
 
-    /** @return readable details of this object */
+    /**
+     * Returns readable details of this object.
+     * @return readable details of this object
+     */
     @Override
     public synchronized String toString() {
-        return getClass().getSimpleName() + "{ID=" + id + ", 名称=" + name + ", 容量=" + capacity + ", 操作员=" + operator + ", 已运行轮数=" + completedRounds + ", 服务人次=" + history.size() + "}";
+        return getClass().getSimpleName() + "{ID=" + id + ", name=" + name + ", capacity=" + capacity + ", operator=" + operator + ", completed rounds=" + completedRounds + ", visits=" + history.size() + "}";
     }
 
     /**

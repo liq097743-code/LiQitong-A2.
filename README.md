@@ -34,7 +34,7 @@ Manual commands from the project directory:
 
 ```text
 javac -encoding UTF-8 --release 17 -Xlint:all -d out src/*.java
-java -Dfile.encoding=UTF-8 -cp out AssignmentTwo
+java -Dfile.encoding=UTF-8 -Duser.language=en -Duser.country=US -cp out AssignmentTwo
 javadoc -quiet -encoding UTF-8 -Xdoclint:all -d docs/api src/*.java
 ```
 
@@ -54,11 +54,12 @@ AssignmentTwo.main calls eight labelled sections:
 7. Storage: full recovery, continued operation and malformed/missing files.
 8. Concurrency: actual visits total 3 + 2 + 0 + 0 = 5 after all workers finish.
 
-Console messages remain in Chinese. Comments and API documentation are in English.
+Console messages, sample data, comments and API documentation are in English.
 
 ## Validation
 
-Compiled with Java 17 using -Xlint:all. All 311 demonstration checks passed.
+Compiled for Java 17 using --release 17 and -Xlint:all. All 311 demonstration checks passed.
+Validation used JDK 25 with Java 17 compatibility enabled.
 Javadoc passed -Xdoclint:all without warnings. The checks cover rejection without
 state changes, queue/history consistency, repeat visits, capacity, round counts,
 recovery, continued behaviour, concurrent totals and executor shutdown.

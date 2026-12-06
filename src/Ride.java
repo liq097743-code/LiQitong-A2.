@@ -7,7 +7,7 @@ public final class Ride extends Attraction implements Inspectable {
 
     /**
      * Creates an open ride with no assigned operator.
-     * @param id nonempty identifier; person IDs must contain digits only
+     * @param id facility identifier
      * @param name required name
      * @param capacity positive maximum visitors per round
      * @throws IllegalArgumentException if required information is invalid
@@ -24,9 +24,9 @@ public final class Ride extends Attraction implements Inspectable {
     @Override
     protected String rejectionReason() {
         if (!isOpen()) {
-            return "正在检查，设施关闭";
+            return "Closed for inspection";
         }
-        return getWaitingVisitors().isEmpty() ? "等待队列为空" : null;
+        return getWaitingVisitors().isEmpty() ? "Waiting queue is empty" : null;
     }
 
     /**
@@ -47,11 +47,17 @@ public final class Ride extends Attraction implements Inspectable {
         inspection.finish(result);
     }
 
-    /** @return true when no inspection is active */
+    /**
+     * Returns true when no inspection is active.
+     * @return true when no inspection is active
+     */
     @Override
     public synchronized boolean isOpen() { return inspection.isOpen(); }
 
-    /** @return read-only inspection list copy */
+    /**
+     * Returns read-only inspection list copy.
+     * @return read-only inspection list copy
+     */
     @Override
     public synchronized List<InspectionRecord> getInspectionRecords() { return inspection.snapshot(); }
 

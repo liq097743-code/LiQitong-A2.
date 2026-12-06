@@ -12,20 +12,26 @@ public final class Toilet implements Inspectable {
 
     /**
      * Creates an open toilet ready for use or inspection.
-     * @param id nonempty identifier; person IDs must contain digits only
+     * @param id facility identifier
      * @param name required name
      * @throws IllegalArgumentException if required information is invalid
      */
     public Toilet(String id, String name) {
-        this.id = Person.requireText(id, "厕所 ID");
-        this.name = Person.requireText(name, "厕所名称");
+        this.id = Person.requireText(id, "Toilet ID");
+        this.name = Person.requireText(name, "Toilet name");
         inspection = new InspectionState(id);
     }
 
-    /** @return unchanged identifier */
+    /**
+     * Returns unchanged identifier.
+     * @return unchanged identifier
+     */
     public String getId() { return id; }
 
-    /** @return name */
+    /**
+     * Returns name.
+     * @return name
+     */
     public String getName() { return name; }
 
     /**
@@ -34,8 +40,8 @@ public final class Toilet implements Inspectable {
      * @return whether the toilet is open and usable
      */
     public synchronized boolean use(Visitor visitor) {
-        Objects.requireNonNull(visitor, "游客不能为空");
-        System.out.println(id + (isOpen() ? " 正常使用：" : " 检查关闭，拒绝使用：") + visitor);
+        Objects.requireNonNull(visitor, "Visitor must not be null");
+        System.out.println(id + (isOpen() ? " available for use: " : " closed for inspection; use rejected: ") + visitor);
         return isOpen();
     }
 
@@ -57,11 +63,17 @@ public final class Toilet implements Inspectable {
         inspection.finish(result);
     }
 
-    /** @return true when no inspection is active */
+    /**
+     * Returns true when no inspection is active.
+     * @return true when no inspection is active
+     */
     @Override
     public synchronized boolean isOpen() { return inspection.isOpen(); }
 
-    /** @return read-only inspection list copy */
+    /**
+     * Returns read-only inspection list copy.
+     * @return read-only inspection list copy
+     */
     @Override
     public synchronized List<InspectionRecord> getInspectionRecords() { return inspection.snapshot(); }
 
@@ -70,9 +82,12 @@ public final class Toilet implements Inspectable {
         inspection.restore(employee, completed, result);
     }
 
-    /** @return readable details of this object */
+    /**
+     * Returns readable details of this object.
+     * @return readable details of this object
+     */
     @Override
     public synchronized String toString() {
-        return "Toilet{ID=" + id + ", 名称=" + name + ", 开放=" + isOpen() + "}";
+        return "Toilet{ID=" + id + ", name=" + name + ", open=" + isOpen() + "}";
     }
 }

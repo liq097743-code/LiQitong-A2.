@@ -3,7 +3,7 @@ public final class Show extends Attraction {
 
     /**
      * Creates a show with no assigned operator.
-     * @param id nonempty identifier; person IDs must contain digits only
+     * @param id facility identifier
      * @param name required name
      * @param capacity positive maximum visitors per round
      * @throws IllegalArgumentException if required information is invalid

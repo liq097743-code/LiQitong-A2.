@@ -16,7 +16,10 @@ public final class Employee extends Person {
         setPosition(position);
     }
 
-    /** @return employee position */
+    /**
+     * Returns employee position.
+     * @return employee position
+     */
     public String getPosition() { return position; }
 
     /**
@@ -24,7 +27,7 @@ public final class Employee extends Person {
      * @param position required employee position
      */
     public void setPosition(String position) {
-        this.position = requireText(position, "岗位");
+        this.position = requireText(position, "Position");
     }
 
     /**
@@ -32,7 +35,7 @@ public final class Employee extends Person {
      * @param target object supporting inspections
      */
     public void performInspection(Inspectable target) {
-        java.util.Objects.requireNonNull(target, "检查对象不能为空").startInspection(this);
+        java.util.Objects.requireNonNull(target, "Inspection target must not be null").startInspection(this);
     }
 
     /**
@@ -41,12 +44,15 @@ public final class Employee extends Person {
      * @param result inspection result
      */
     public void completeInspection(Inspectable target, String result) {
-        java.util.Objects.requireNonNull(target, "检查对象不能为空").finishInspection(result);
+        java.util.Objects.requireNonNull(target, "Inspection target must not be null").finishInspection(result);
     }
 
-    /** @return readable details of this object */
+    /**
+     * Returns readable details of this object.
+     * @return readable details of this object
+     */
     @Override
     public String toString() {
-        return "员工{" + basicInfo() + ", 岗位=" + position + "}";
+        return "Employee{" + basicInfo() + ", position=" + position + "}";
     }
 }

@@ -15,9 +15,15 @@ public interface Inspectable {
      */
     void finishInspection(String result);
 
-    /** @return true when no inspection is active */
+    /**
+     * Returns true when no inspection is active.
+     * @return true when no inspection is active
+     */
     boolean isOpen();
 
-    /** @return read-only inspection list copy */
+    /**
+     * Returns read-only inspection list copy.
+     * @return read-only inspection list copy
+     */
     List<InspectionRecord> getInspectionRecords();
 }

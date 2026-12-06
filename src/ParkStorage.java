@@ -80,17 +80,17 @@ public final class ParkStorage {
             } catch (AtomicMoveNotSupportedException ex) {
                 Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
             }
-            System.out.println("保存成功：" + target);
+            System.out.println("Saved: " + target);
             return true;
         } catch (IOException | SecurityException ex) {
-            System.out.println("保存失败：" + path + "；" + ex.getMessage());
+            System.out.println("Save failed: " + path + "；" + ex.getMessage());
             return false;
         } finally {
             if (temp != null) {
                 try {
                     Files.deleteIfExists(temp);
                 } catch (IOException ex) {
-                    System.out.println("临时文件清理失败：" + ex.getMessage());
+                    System.out.println("Temporary file cleanup failed: " + ex.getMessage());
                 }
             }
         }
@@ -107,7 +107,7 @@ public final class ParkStorage {
         List<Line> lines = new ArrayList<>();
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             if (!HEADER.equals(reader.readLine())) {
-                diagnostic(diagnostics, "文件头或版本错误，无法恢复：" + path);
+                diagnostic(diagnostics, "Invalid file header or version; cannot load: " + path);
                 return new LoadResult(park, false, diagnostics);
             }
             String line;
@@ -120,11 +120,11 @@ public final class ParkStorage {
                 try {
                     lines.add(new Line(number, decode(line)));
                 } catch (IllegalArgumentException ex) {
-                    diagnostic(diagnostics, "第 " + number + " 行编码错误：" + ex.getMessage());
+                    diagnostic(diagnostics, "Line " + number + " decoding error: " + ex.getMessage());
                 }
             }
         } catch (IOException | SecurityException ex) {
-            diagnostic(diagnostics, "文件读取失败：" + path + "；" + ex.getMessage());
+            diagnostic(diagnostics, "File read failed: " + path + "；" + ex.getMessage());
             return new LoadResult(park, false, diagnostics);
         }
         for (int pass = 0; pass < 2; pass++) {
@@ -137,11 +137,11 @@ public final class ParkStorage {
                 try {
                     restore(park, f);
                 } catch (IllegalArgumentException | IllegalStateException ex) {
-                    diagnostic(diagnostics, "第 " + line.number() + " 行已跳过：" + ex.getMessage());
+                    diagnostic(diagnostics, "Line " + line.number() + " skipped: " + ex.getMessage());
                 }
             }
         }
-        System.out.println("恢复完成：设施=" + park.getAttractions().size() + "，厕所=" + park.getToilets().size() + "，异常记录=" + diagnostics.size());
+        System.out.println("Loaded: attractions=" + park.getAttractions().size() + ", toilets=" + park.getToilets().size() + ", invalid records=" + diagnostics.size());
         return new LoadResult(park, true, diagnostics);
     }
 
@@ -159,18 +159,18 @@ public final class ParkStorage {
                         case "Show" ->
                             new Show(f[2], f[3], capacity);
                         default ->
-                            throw new IllegalArgumentException("未知设施类型：" + f[1]);
+                            throw new IllegalArgumentException("Unknown attraction type: " + f[1]);
                     };
                     a.restoreState(rounds, null);
                     if (!park.register(a)) {
-                        throw new IllegalArgumentException("重复设施 ID：" + f[2]);
+                        throw new IllegalArgumentException("Duplicate facility ID: " + f[2]);
                     }
                 }
             case "T" ->
                 {
                     length(f, 3);
                     if (!park.register(new Toilet(f[1], f[2]))) {
-                        throw new IllegalArgumentException("重复厕所 ID");
+                        throw new IllegalArgumentException("Duplicate toilet ID");
                     }
                 }
             case "O" ->
@@ -179,7 +179,7 @@ public final class ParkStorage {
                     Employee e = employee(f, 2);
                     Attraction a = attraction(park, f[1]);
                     if (a.getOperator() != null) {
-                        throw new IllegalArgumentException("重复操作员记录");
+                        throw new IllegalArgumentException("Duplicate operator record");
                     }
                     a.restoreState(a.getCompletedRounds(), e);
                 }
@@ -194,7 +194,7 @@ public final class ParkStorage {
                     length(f, 8);
                     Employee e = employee(f, 2);
                     if (!f[6].equals("true") && !f[6].equals("false")) {
-                        throw new IllegalArgumentException("非法检查完成标记");
+                        throw new IllegalArgumentException("Invalid inspection completion flag");
                     }
                     boolean completed = Boolean.parseBoolean(f[6]);
                     Object target = park.getAttractions().stream().filter(a -> a.getId().equals(f[1])).map(a -> (Object) a).findFirst().orElseGet(() -> park.findToilet(f[1]).orElse(null));
@@ -203,16 +203,16 @@ public final class ParkStorage {
                     } else if (target instanceof Toilet toilet) {
                         toilet.restoreInspection(e, completed, f[7]);
                     } else {
-                        throw new IllegalArgumentException("检查引用的对象不存在或不支持检查：" + f[1]);
+                        throw new IllegalArgumentException("Inspection target is missing or does not support inspections: " + f[1]);
                     }
                 }
             default ->
-                throw new IllegalArgumentException("未知记录类型：" + f[0]);
+                throw new IllegalArgumentException("Unknown record type: " + f[0]);
         }
     }
 
     private static Attraction attraction(Park park, String id) {
-        return park.findAttraction(id).orElseThrow(() -> new IllegalArgumentException("引用不存在的设施：" + id));
+        return park.findAttraction(id).orElseThrow(() -> new IllegalArgumentException("Referenced facility does not exist: " + id));
     }
 
     private static Employee employee(String[] f, int offset) {
@@ -221,7 +221,7 @@ public final class ParkStorage {
 
     private static void length(String[] fields, int expected) {
         if (fields.length != expected) {
-            throw new IllegalArgumentException("字段缺失或多余，预期 " + expected + " 个，实际 " + fields.length);
+            throw new IllegalArgumentException("Incorrect field count; expected " + expected + " fields, got " + fields.length);
         }
     }
 
@@ -265,7 +265,7 @@ public final class ParkStorage {
 
     private static void diagnostic(List<String> diagnostics, String message) {
         diagnostics.add(message);
-        System.out.println("[恢复提示] " + message);
+        System.out.println("[Recovery] " + message);
     }
 
     /**

@@ -10,6 +10,10 @@ import java.util.concurrent.atomic.AtomicLong;
 /** Registers facilities by unique ID and distinguishes service visits from unique visitors. */
 public final class Park {
 
+    /** Creates an empty park. */
+    public Park() {
+    }
+
     private final Map<String, Attraction> attractions = new LinkedHashMap<>();
 
     private final Map<String, Toilet> toilets = new LinkedHashMap<>();
@@ -23,7 +27,7 @@ public final class Park {
      */
     public synchronized boolean register(Attraction attraction) {
         if (attractions.containsKey(attraction.getId()) || toilets.containsKey(attraction.getId())) {
-            System.out.println("注册失败，重复设施 ID：" + attraction.getId());
+            System.out.println("Registration rejected; duplicate facility ID: " + attraction.getId());
             return false;
         }
         synchronized (attraction) {
@@ -31,7 +35,7 @@ public final class Park {
             attractions.put(attraction.getId(), attraction);
             totalServices.addAndGet(attraction.getServiceCount());
         }
-        System.out.println("注册成功：" + attraction);
+        System.out.println("Registered: " + attraction);
         return true;
     }
 
@@ -42,38 +46,44 @@ public final class Park {
      */
     public synchronized boolean register(Toilet toilet) {
         if (attractions.containsKey(toilet.getId()) || toilets.containsKey(toilet.getId())) {
-            System.out.println("注册失败，重复设施 ID：" + toilet.getId());
+            System.out.println("Registration rejected; duplicate facility ID: " + toilet.getId());
             return false;
         }
         toilets.put(toilet.getId(), toilet);
-        System.out.println("注册成功：" + toilet);
+        System.out.println("Registered: " + toilet);
         return true;
     }
 
     /**
      * Looks up an attraction directly by its unique ID.
-     * @param id nonempty identifier; person IDs must contain digits only
+     * @param id facility identifier
      * @return matching attraction, or an empty Optional
      */
     public synchronized Optional<Attraction> findAttraction(String id) {
         Attraction found = attractions.get(id);
-        System.out.println("查找设施 " + id + "：" + (found == null ? "不存在" : found));
+        System.out.println("Find facility " + id + "：" + (found == null ? "not found" : found));
         return Optional.ofNullable(found);
     }
 
     /**
      * Looks up a toilet directly by its unique ID.
-     * @param id nonempty identifier; person IDs must contain digits only
+     * @param id facility identifier
      * @return matching toilet, or an empty Optional
      */
     public synchronized Optional<Toilet> findToilet(String id) {
         return Optional.ofNullable(toilets.get(id));
     }
 
-    /** @return independent list of registered attraction references */
+    /**
+     * Returns independent list of registered attraction references.
+     * @return independent list of registered attraction references
+     */
     public synchronized List<Attraction> getAttractions() { return new ArrayList<>(attractions.values()); }
 
-    /** @return independent list of registered toilet references */
+    /**
+     * Returns independent list of registered toilet references.
+     * @return independent list of registered toilet references
+     */
     public synchronized List<Toilet> getToilets() { return new ArrayList<>(toilets.values()); }
 
     /** Atomically adds actual service visits from registered attractions. */
@@ -81,7 +91,10 @@ public final class Park {
         totalServices.addAndGet(count);
     }
 
-    /** @return shared total of completed service visits */
+    /**
+     * Returns shared total of completed service visits.
+     * @return shared total of completed service visits
+     */
     public long getTotalServices() { return totalServices.get(); }
 
     /**
@@ -99,8 +112,8 @@ public final class Park {
     /** Displays each attraction's visits, park visits and unique served visitors. */
     public void printStatistics() {
         for (Attraction attraction : getAttractions()) {
-            System.out.println(attraction.getId() + " 服务人次=" + attraction.getServiceCount());
+            System.out.println(attraction.getId() + " visits=" + attraction.getServiceCount());
         }
-        System.out.println("全园服务人次=" + getTotalServices() + "；全园独立游客人数=" + getDistinctVisitorCount());
+        System.out.println("Park total visits=" + getTotalServices() + "; park unique visitors=" + getDistinctVisitorCount());
     }
 }

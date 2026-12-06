@@ -24,23 +24,23 @@ final class InspectionState {
 
     /** Starts a record and closes the facility until the inspection finishes. */
     void start(Employee inspector) {
-        Objects.requireNonNull(inspector, "检查员工不能为空");
+        Objects.requireNonNull(inspector, "Inspector must not be null");
         if (!isOpen()) {
-            throw new IllegalStateException("设施已经在检查中");
+            throw new IllegalStateException("Facility is already under inspection");
         }
-        records.add(new InspectionRecord(targetId, inspector, false, "检查中"));
-        System.out.println(targetId + " 开始检查，已关闭；执行人：" + inspector);
+        records.add(new InspectionRecord(targetId, inspector, false, "In progress"));
+        System.out.println(targetId + " inspection started; closed; inspector: " + inspector);
     }
 
     /** Replaces the active record with its completed result. */
     void finish(String result) {
         if (isOpen()) {
-            throw new IllegalStateException("设施当前没有进行检查");
+            throw new IllegalStateException("Facility has no active inspection");
         }
         InspectionRecord current = records.get(records.size() - 1);
         InspectionRecord finished = new InspectionRecord(targetId, current.inspector(), true, result);
         records.set(records.size() - 1, finished);
-        System.out.println(finished + "；设施重新开放");
+        System.out.println(finished + "; facility reopened");
     }
 
     List<InspectionRecord> snapshot() {
@@ -50,7 +50,7 @@ final class InspectionState {
     /** Restores a record after checking its fields and required associations. */
     void restore(Employee employee, boolean completed, String result) {
         if (!isOpen()) {
-            throw new IllegalArgumentException("进行中的检查必须是最后一条检查记录");
+            throw new IllegalArgumentException("An active inspection must be the final inspection record");
         }
         records.add(new InspectionRecord(targetId, employee, completed, result));
     }

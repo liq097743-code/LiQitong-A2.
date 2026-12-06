@@ -25,6 +25,7 @@ public final class Visitor extends Person implements Comparable<Visitor> {
     }
 
     /**
+     * Compares visitors by age, then ID.
      * @param other object to compare
      * @return age order, with ID as the tie-break; use equals for identity
      */
@@ -34,7 +35,10 @@ public final class Visitor extends Person implements Comparable<Visitor> {
         return ageOrder != 0 ? ageOrder : getId().compareTo(other.getId());
     }
 
-    /** @return visitor ticket type */
+    /**
+     * Returns visitor ticket type.
+     * @return visitor ticket type
+     */
     public String getTicketType() { return ticketType; }
 
     /**
@@ -42,10 +46,11 @@ public final class Visitor extends Person implements Comparable<Visitor> {
      * @param value text to validate
      */
     public void setTicketType(String value) {
-        ticketType = requireText(value, "票种");
+        ticketType = requireText(value, "Ticket type");
     }
 
     /**
+     * Checks visitor identity by ID.
      * @param other object to compare
      * @return true for another visitor with the same ID
      */
@@ -54,13 +59,19 @@ public final class Visitor extends Person implements Comparable<Visitor> {
         return other instanceof Visitor && getId().equals(((Visitor) other).getId());
     }
 
-    /** @return hash of the identifier used by equals */
+    /**
+     * Returns hash of the identifier used by equals.
+     * @return hash of the identifier used by equals
+     */
     @Override
     public int hashCode() { return getId().hashCode(); }
 
-    /** @return readable details of this object */
+    /**
+     * Returns readable details of this object.
+     * @return readable details of this object
+     */
     @Override
     public String toString() {
-        return "游客{" + basicInfo() + ", 票种=" + ticketType + "}";
+        return "Visitor{" + basicInfo() + ", ticket=" + ticketType + "}";
     }
 }

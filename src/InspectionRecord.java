@@ -17,14 +17,17 @@ public record InspectionRecord(String targetId, Employee inspector, boolean comp
      * @param result inspection result
      */
     public InspectionRecord {
-        targetId = Person.requireText(targetId, "检查对象 ID");
-        Objects.requireNonNull(inspector, "检查员工不能为空");
-        result = completed ? Person.requireText(result, "检查结果") : "检查中";
+        targetId = Person.requireText(targetId, "Inspection target ID");
+        Objects.requireNonNull(inspector, "Inspector must not be null");
+        result = completed ? Person.requireText(result, "Inspection result") : "In progress";
     }
 
-    /** @return readable details of this object */
+    /**
+     * Returns readable details of this object.
+     * @return readable details of this object
+     */
     @Override
     public String toString() {
-        return "检查{对象=" + targetId + ", 执行人=" + inspector + ", 结束=" + completed + ", 结果=" + result + "}";
+        return "Inspection{target=" + targetId + ", inspector=" + inspector + ", completed=" + completed + ", result=" + result + "}";
     }
 }

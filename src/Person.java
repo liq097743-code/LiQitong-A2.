@@ -26,7 +26,7 @@ public abstract class Person {
      */
     public static String requireId(String id) {
         if (id == null || !id.matches("[0-9]+")) {
-            throw new IllegalArgumentException("人员 ID 必须是非空纯数字字符串");
+            throw new IllegalArgumentException("Person ID must be a nonempty digit-only string");
         }
         return id;
     }
@@ -39,7 +39,7 @@ public abstract class Person {
      */
     public static String requireText(String value, String label) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(label + "不能为空");
+            throw new IllegalArgumentException(label + " must not be blank");
         }
         return value.strip();
     }
@@ -50,21 +50,30 @@ public abstract class Person {
      * @param age age from 0 to 120
      */
     public final void updateBasicInfo(String name, int age) {
-        String checkedName = requireText(name, "姓名");
+        String checkedName = requireText(name, "Name");
         if (age < 0 || age > 120) {
-            throw new IllegalArgumentException("年龄必须在 0～120 岁之间");
+            throw new IllegalArgumentException("Age must be between 0 and 120");
         }
         this.name = checkedName;
         this.age = age;
     }
 
-    /** @return unchanged identifier */
+    /**
+     * Returns unchanged identifier.
+     * @return unchanged identifier
+     */
     public final String getId() { return id; }
 
-    /** @return name */
+    /**
+     * Returns name.
+     * @return name
+     */
     public final String getName() { return name; }
 
-    /** @return age in years */
+    /**
+     * Returns age in years.
+     * @return age in years
+     */
     public final int getAge() { return age; }
 
     /**
@@ -72,6 +81,6 @@ public abstract class Person {
      * @return ID, name and age for display
      */
     protected String basicInfo() {
-        return "ID=" + id + ", 姓名=" + name + ", 年龄=" + age;
+        return "ID=" + id + ", name=" + name + ", age=" + age;
     }
 }
